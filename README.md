@@ -55,3 +55,6 @@ cd frontend && npm run dev -- --host 127.0.0.1 --port 5173
 cd backend && uv run ruff check . && uv run pytest -v
 cd frontend && npm run typecheck && npm run build
 ```
+
+## Contributing & Pull Request Workflow
+All changes go through **Pull Requests** against `main` (never direct pushes to `main`). See [AGENTS.md](AGENTS.md) for the full branch/PR rules and Living Docs Sync Contract.
