@@ -1,6 +1,6 @@
 # Samantha AI — Voice-First Language Companion
 
-> **Live Interactive UI Guide (GitHub Pages):** https://theafricanquant.github.io/samantha_ai/
+> **Live Interactive UI Guide (GitHub Pages):** https://www.sisengai.com/samantha_ai/
 
 A *Her*-inspired, voice-first language learning companion built with **Gemini Live API** (native audio-to-audio), **TypeSafe AI Jev** (System-1 decision layer), **Three.js**, **React 19**, and **FastAPI + SQLite**.
 
