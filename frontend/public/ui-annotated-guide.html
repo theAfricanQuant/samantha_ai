@@ -1,0 +1,1576 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Samantha AI — Living Annotated UI Guide (v27)</title>
+    <style>
+      :root {
+        --coral: #cd4f33;
+        --coral-deep: #9e3d28;
+        --coral-glow: #e36d4f;
+        --paper: #fffdf9;
+        --studio: #efe0cb;
+        --ink: #332319;
+        --ink-dim: rgba(51, 35, 25, 0.64);
+        --ink-faint: rgba(51, 35, 25, 0.14);
+        --sage: #5e8a6b;
+        --pin-bg: #1e1612;
+        --pin-accent: #ffcf5c;
+        --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+        --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #171210;
+        color: #f6efe9;
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .shell {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 390px;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* Left preview pane */
+      .canvas-pane {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 14px 16px;
+        gap: 10px;
+        background: #1b1512;
+      }
+
+      .guide-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .guide-title {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .guide-title h1 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .guide-title span {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: rgba(246, 239, 233, 0.58);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .toolbar-btns {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .tbtn {
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 253, 249, 0.16);
+        background: rgba(255, 253, 249, 0.06);
+        color: #f6efe9;
+        font: 400 11.5px var(--font-sans);
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 140ms ease;
+      }
+
+      .tbtn:hover {
+        background: rgba(255, 253, 249, 0.14);
+      }
+
+      .tbtn.active {
+        background: var(--pin-accent);
+        color: #1e1612;
+        border-color: var(--pin-accent);
+        font-weight: 600;
+      }
+
+      /* Recreated live 33% / 6px resizer / 67% split screen */
+      .mock-split {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        border-radius: 18px;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: minmax(220px, var(--mock-left, 33%)) 6px minmax(0, 1fr);
+        border: 1px solid rgba(255, 253, 249, 0.14);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      }
+
+      .mock-split.study-only {
+        grid-template-columns: 1fr;
+      }
+
+      .mock-split.study-only .m-left-pane,
+      .mock-split.study-only .m-resizer {
+        display: none;
+      }
+
+      /* Highlightable zones & pins */
+      [data-zone] {
+        position: relative;
+        transition: outline 150ms ease, box-shadow 150ms ease;
+      }
+
+      [data-zone].is-active {
+        outline: 2px solid var(--pin-accent);
+        outline-offset: 3px;
+        box-shadow: 0 0 0 5px rgba(255, 207, 92, 0.22);
+        z-index: 25;
+      }
+
+      .pin {
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        border: 2px solid var(--pin-accent);
+        background: var(--pin-bg);
+        color: var(--pin-accent);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 30;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        transition: transform 140ms ease, background 140ms ease, color 140ms ease;
+        user-select: none;
+      }
+
+      .pin:hover,
+      .pin.is-active {
+        transform: scale(1.18);
+        background: var(--pin-accent);
+        color: var(--pin-bg);
+      }
+
+      .pins-hidden .pin {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* LEFT PANE: Compact 33% Samantha Coral Horizon */
+      .m-left-pane {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 0;
+        min-width: 0;
+        color: #fffdf9;
+        background:
+          radial-gradient(ellipse 68% 55% at 50% 42%, var(--coral-glow) 0%, transparent 72%),
+          radial-gradient(ellipse 125% 100% at 50% 50%, var(--coral) 45%, var(--coral-deep) 100%);
+      }
+
+      .m-left-top {
+        display: flex;
+        flex-direction: column;
+        padding: 12px 13px 6px;
+        gap: 7px;
+      }
+
+      .m-brand-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+
+      .m-brand {
+        font-family: Georgia, "Times New Roman", serif;
+        font-style: italic;
+        font-size: 22px;
+      }
+
+      .m-nav-row {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        padding: 2px;
+        border-radius: 999px;
+      }
+
+      .m-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3.5px 9px;
+        border-radius: 999px;
+        background: rgba(255, 253, 249, 0.13);
+        border: 1px solid rgba(255, 253, 249, 0.25);
+        font-size: 10.5px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .m-ring-stage {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+      }
+
+      .m-ring-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 8px;
+        border-radius: 20px;
+        cursor: pointer;
+      }
+
+      .m-ring {
+        width: 132px;
+        height: 132px;
+        border-radius: 999px;
+        border: 5px solid #fffdf9;
+        box-shadow:
+          0 0 24px rgba(255, 232, 220, 0.65),
+          inset 0 0 18px rgba(255, 220, 200, 0.45);
+        animation: breathe 3.8s ease-in-out infinite;
+      }
+
+      @keyframes breathe {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.03);
+        }
+      }
+
+      .m-phase {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.2em;
+        opacity: 0.82;
+      }
+
+      .m-dock {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px 14px;
+      }
+
+      .m-captions {
+        text-align: center;
+        padding: 4px 8px;
+        border-radius: 10px;
+        cursor: pointer;
+        max-width: 100%;
+      }
+
+      .m-captions.hidden {
+        display: none;
+      }
+
+      .m-tutor-cap {
+        font-size: 13px;
+        font-weight: 300;
+        line-height: 1.38;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .m-chips {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+        padding: 3px 4px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .m-chip {
+        padding: 3.5px 8.5px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 253, 249, 0.3);
+        background: rgba(255, 253, 249, 0.1);
+        font-size: 10px;
+      }
+
+      .m-chip.ask-hl {
+        background: rgba(255, 253, 249, 0.22);
+        border-color: rgba(255, 253, 249, 0.65);
+        font-weight: 500;
+      }
+
+      /* Stacked voice controls ABOVE text input */
+      .m-controls-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+        width: 100%;
+        padding: 4px;
+        border-radius: 12px;
+      }
+
+      .m-voice-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .m-ctrl-pill {
+        height: 31px;
+        padding: 0 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 253, 249, 0.42);
+        background: rgba(255, 253, 249, 0.14);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+      }
+
+      .m-ctrl-icon {
+        width: 31px;
+        height: 31px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 253, 249, 0.36);
+        background: rgba(255, 253, 249, 0.12);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+      }
+
+      .m-ctrl-input {
+        height: 31px;
+        width: 100%;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 253, 249, 0.32);
+        background: rgba(255, 253, 249, 0.11);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 8px 0 12px;
+        font-size: 10.5px;
+        color: rgba(255, 253, 249, 0.74);
+      }
+
+      /* Draggable resizer divider */
+      .m-resizer {
+        position: relative;
+        width: 6px;
+        background: rgba(56, 18, 8, 0.2);
+        cursor: col-resize;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .m-resizer:hover {
+        background: rgba(205, 79, 51, 0.65);
+      }
+
+      .m-resizer-grip {
+        width: 2px;
+        height: 44px;
+        border-radius: 999px;
+        background: rgba(255, 253, 249, 0.6);
+      }
+
+      /* RIGHT PANE: Spacious 67% Warm Paper Study Workspace */
+      .m-right-pane {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+        background: var(--paper);
+        color: var(--ink);
+        box-shadow: -10px 0 32px rgba(56, 18, 8, 0.14);
+      }
+
+      .m-ws-head {
+        padding: 13px 18px 11px;
+        border-bottom: 1px solid var(--ink-faint);
+        background: #fffaf3;
+      }
+
+      .m-ws-eyebrow-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 3px;
+      }
+
+      .m-ws-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        letter-spacing: 0.13em;
+        color: var(--coral-deep);
+      }
+
+      .m-ws-title {
+        margin: 0;
+        font-size: 16.5px;
+        font-weight: 500;
+      }
+
+      .m-ws-btn {
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--ink-faint);
+        background: #fff;
+        color: var(--ink);
+        font: 500 10.5px var(--font-sans);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .m-ws-btn.primary {
+        background: var(--coral);
+        border-color: var(--coral);
+        color: var(--paper);
+      }
+
+      .m-ws-btn.en-on {
+        background: rgba(205, 79, 51, 0.12);
+        border-color: rgba(205, 79, 51, 0.4);
+        color: var(--coral-deep);
+        font-family: var(--font-mono);
+      }
+
+      /* 4-Stage Tab Row */
+      .m-stage-tabs {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 9px;
+        padding-top: 9px;
+        border-top: 1px solid rgba(51, 35, 25, 0.08);
+        flex-wrap: wrap;
+      }
+
+      .m-stage-tab {
+        padding: 4.5px 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(51, 35, 25, 0.15);
+        background: transparent;
+        color: var(--ink-dim);
+        font: 500 11px var(--font-sans);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .m-stage-tab.active {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--paper);
+      }
+
+      .m-stage-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+
+      .m-select-pill {
+        padding: 3.5px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--ink-faint);
+        background: #fff;
+        font-size: 10.5px;
+        color: var(--ink);
+      }
+
+      .m-ws-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 13px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .m-stage-view {
+        display: none;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .m-stage-view.active {
+        display: flex;
+      }
+
+      .m-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 11px 13px;
+        border-radius: 13px;
+        background: #fff7ee;
+        border: 1px solid rgba(205, 79, 51, 0.24);
+      }
+
+      .m-banner strong {
+        font-size: 12.5px;
+      }
+
+      .m-banner p {
+        margin: 2px 0 0;
+        font-size: 11px;
+        color: var(--ink-dim);
+        line-height: 1.4;
+      }
+
+      .m-concept-card,
+      .m-drill-row {
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--ink-faint);
+        background: #fff;
+      }
+
+      .m-concept-card.teaching,
+      .m-drill-row.active {
+        border-color: var(--coral);
+        background: #fffaf4;
+        box-shadow: 0 8px 22px rgba(205, 79, 51, 0.1);
+      }
+
+      .m-step-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 5px;
+      }
+
+      .m-step-num {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        color: var(--ink-dim);
+      }
+
+      .m-focus-badge {
+        padding: 1.5px 7px;
+        border-radius: 999px;
+        background: rgba(205, 79, 51, 0.12);
+        color: var(--coral-deep);
+        font-family: var(--font-mono);
+        font-size: 9px;
+      }
+
+      .m-metaphor {
+        margin-top: 7px;
+        padding: 7px 10px;
+        border-left: 3px solid var(--coral);
+        border-radius: 0 9px 9px 0;
+        background: rgba(205, 79, 51, 0.065);
+        font-size: 11.5px;
+        line-height: 1.42;
+      }
+
+      .m-ex-list {
+        margin-top: 8px;
+        padding-top: 7px;
+        border-top: 1px solid rgba(51, 35, 25, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12.5px;
+      }
+
+      .m-inline-en {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 0 5px;
+        height: 15px;
+        margin-left: 5px;
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: 8px;
+        background: rgba(51, 35, 25, 0.05);
+        border: 1px solid rgba(51, 35, 25, 0.14);
+        color: rgba(51, 35, 25, 0.56);
+        vertical-align: 1px;
+      }
+
+      .m-inline-en.on {
+        background: rgba(205, 79, 51, 0.14);
+        border-color: rgba(205, 79, 51, 0.5);
+        color: var(--coral-deep);
+      }
+
+      .m-en-box {
+        display: flex;
+        gap: 6px;
+        margin-top: 5px;
+        padding: 6px 9px;
+        border-left: 3px solid var(--coral);
+        border-radius: 0 8px 8px 0;
+        background: rgba(205, 79, 51, 0.07);
+        font-size: 11.5px;
+      }
+
+      .m-en-box.hidden {
+        display: none;
+      }
+
+      .m-de-text {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.42;
+        color: var(--ink-dim);
+      }
+
+      .m-drill-row.active .m-de-text {
+        font-size: 15.5px;
+        color: var(--ink);
+      }
+
+      .m-word-chip {
+        padding: 2.5px 8px;
+        border-radius: 999px;
+        background: var(--studio);
+        font-size: 10.5px;
+        color: var(--ink);
+      }
+
+      .m-abtn {
+        padding: 3.5px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--ink-faint);
+        background: transparent;
+        font-size: 10.5px;
+        color: var(--ink);
+      }
+
+      .m-abtn.primary {
+        background: var(--coral);
+        border-color: var(--coral);
+        color: #fffdf9;
+      }
+
+      /* Flashcard preview */
+      .m-fc-card {
+        padding: 18px 16px;
+        border-radius: 16px;
+        border: 1px solid rgba(205, 79, 51, 0.4);
+        background: #fffaf4;
+        text-align: center;
+      }
+
+      .m-anki-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .m-anki-btn {
+        padding: 6px 4px;
+        border-radius: 10px;
+        border: 1px solid var(--ink-faint);
+        background: #fff;
+        font-size: 10.5px;
+        text-align: center;
+      }
+
+      /* Docked strip */
+      .m-fb-strip {
+        padding: 9px 18px 11px;
+        border-top: 1px solid var(--ink-faint);
+        background: #faf1e6;
+      }
+
+      .m-fb-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        color: var(--coral-deep);
+        margin-bottom: 3px;
+      }
+
+      /* Books & Jev Drawer Overlay inside guide */
+      .m-books-overlay {
+        display: none;
+        position: absolute;
+        inset: 0;
+        z-index: 40;
+        background: rgba(24, 14, 10, 0.56);
+        backdrop-filter: blur(4px);
+        justify-content: flex-end;
+      }
+
+      .m-books-overlay.open {
+        display: flex;
+      }
+
+      .m-books-drawer {
+        width: min(420px, 92%);
+        height: 100%;
+        background: var(--paper);
+        color: var(--ink);
+        padding: 16px 18px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* Right annotation inspector */
+      .inspector {
+        background: #14100e;
+        border-left: 1px solid rgba(255, 253, 249, 0.1);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .inspector-head {
+        padding: 14px 16px 10px;
+        border-bottom: 1px solid rgba(255, 253, 249, 0.1);
+      }
+
+      .inspector-head h2 {
+        margin: 0 0 4px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .inspector-head p {
+        margin: 0;
+        font-size: 11.5px;
+        color: rgba(246, 239, 233, 0.62);
+        line-height: 1.42;
+      }
+
+      .filter-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        padding: 9px 16px;
+        border-bottom: 1px solid rgba(255, 253, 249, 0.08);
+      }
+
+      .fchip {
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 253, 249, 0.14);
+        background: transparent;
+        color: rgba(246, 239, 233, 0.72);
+        font: 400 10.5px var(--font-sans);
+        cursor: pointer;
+      }
+
+      .fchip.active {
+        background: rgba(255, 207, 92, 0.16);
+        border-color: var(--pin-accent);
+        color: var(--pin-accent);
+      }
+
+      .notes-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 12px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .note-card {
+        padding: 11px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 253, 249, 0.09);
+        background: rgba(255, 253, 249, 0.03);
+        cursor: pointer;
+        transition: border-color 140ms ease, background 140ms ease;
+      }
+
+      .note-card:hover {
+        background: rgba(255, 253, 249, 0.06);
+      }
+
+      .note-card.is-active {
+        border-color: var(--pin-accent);
+        background: rgba(255, 207, 92, 0.09);
+      }
+
+      .note-head {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 4px;
+      }
+
+      .note-num {
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        background: var(--pin-accent);
+        color: #1e1612;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .note-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #fffdf9;
+      }
+
+      .note-badge-new {
+        margin-left: auto;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: rgba(94, 138, 107, 0.28);
+        color: #9ce0b0;
+        font-family: var(--font-mono);
+        font-size: 8.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .note-body {
+        margin: 0;
+        font-size: 11.5px;
+        line-height: 1.46;
+        color: rgba(246, 239, 233, 0.78);
+      }
+
+      @media (max-width: 1120px) {
+        .shell {
+          grid-template-columns: 1fr;
+          grid-template-rows: 62vh 38vh;
+        }
+        .inspector {
+          border-left: none;
+          border-top: 1px solid rgba(255, 253, 249, 0.12);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <!-- LEFT: Live Interactive Mirror of the Current App -->
+      <section class="canvas-pane">
+        <div class="guide-toolbar">
+          <div class="guide-title">
+            <h1>Samantha AI — Living Annotated UI Guide (v27)</h1>
+            <span>33/67 Resizable · Teach-First 4-Stage · Smart Unified + Add (Jev System-1) · Books &amp; YouTube Playlists</span>
+          </div>
+          <div class="toolbar-btns">
+            <button id="toggle-pins" class="tbtn active">Pins: ON</button>
+            <button id="toggle-books" class="tbtn">Preview Books &amp; Jev</button>
+            <button id="toggle-samantha-pane" class="tbtn">Hide Samantha</button>
+            <button id="toggle-cap" class="tbtn">Toggle Captions</button>
+            <a href="/" class="tbtn">← Open Live App</a>
+          </div>
+        </div>
+
+        <div id="mock-split" class="mock-split">
+          <!-- LEFT PANE (33%): SAMANTHA CORAL HORIZON -->
+          <div class="m-left-pane">
+            <div class="m-left-top">
+              <div class="m-brand-row">
+                <img
+                  src="./samantha-wordmark.png"
+                  alt="Samantha AI"
+                  style="height: 22px; width: auto; display: block"
+                />
+                <span class="m-pill" data-zone="0">
+                  <strong style="font-family: var(--font-mono)">EN</strong>
+                  <span style="opacity: 0.7">→</span>
+                  <span>German</span>
+                  <strong style="font-family: var(--font-mono)">A2</strong> ▾
+                  <button class="pin" data-pin="0" style="top: -11px; left: -9px">0</button>
+                </span>
+              </div>
+
+              <div class="m-nav-row" data-zone="1">
+                <span class="m-pill">👁 Captions</span>
+                <span class="m-pill">🧭 Scenarios</span>
+                <span class="m-pill">⚙</span>
+                <span class="m-pill" title="Hide Samantha">◧</span>
+                <span class="m-pill" title="Hide study pane">◨</span>
+                <button class="pin" data-pin="1" style="bottom: -12px; right: 2px">1</button>
+              </div>
+            </div>
+
+            <div class="m-ring-stage">
+              <div class="m-ring-wrap" data-zone="2">
+                <div class="m-ring"></div>
+                <div class="m-phase">LISTENING</div>
+                <button class="pin" data-pin="2" style="top: 2px; left: 2px">2</button>
+              </div>
+            </div>
+
+            <div class="m-dock">
+              <div id="m-captions" class="m-captions" data-zone="3">
+                <p class="m-tutor-cap">
+                  Think of yourself like a live sports commentator—want to try &ldquo;Ich dusche mich jetzt&rdquo;?
+                </p>
+                <button class="pin" data-pin="3" style="top: -10px; left: -6px">3</button>
+              </div>
+
+              <div class="m-chips" data-zone="4">
+                <span class="m-chip">Wiederholen</span>
+                <span class="m-chip">Grammatik prüfen</span>
+                <span class="m-chip ask-hl">Frage stellen</span>
+                <span class="m-chip">Wort speichern</span>
+                <button class="pin" data-pin="4" style="top: -11px; right: -6px">4</button>
+              </div>
+
+              <div class="m-controls-stack" data-zone="5">
+                <div class="m-voice-row">
+                  <span class="m-ctrl-pill">📵 End</span>
+                  <span class="m-ctrl-pill">⏸ Pause</span>
+                  <span class="m-ctrl-icon">🎤</span>
+                </div>
+                <div class="m-ctrl-input"><span>Type a reply...</span><span>➤</span></div>
+                <button class="pin" data-pin="5" style="top: -10px; right: -6px">5</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- DRAGGABLE SPLIT RESIZER -->
+          <div id="m-resizer" class="m-resizer" data-zone="6" title="Drag to resize panes · Double-click to reset to 33%">
+            <span class="m-resizer-grip"></span>
+            <button class="pin" data-pin="6" style="top: 46%; left: -8px">6</button>
+          </div>
+
+          <!-- RIGHT PANE (67%): 4-STAGE STUDY WORKSPACE -->
+          <div class="m-right-pane">
+            <div class="m-ws-head">
+              <div data-zone="7">
+                <div class="m-ws-eyebrow-row">
+                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+                    <button id="m-show-sam-btn" class="m-ws-btn primary" style="display: none">◧ Show Samantha AI</button>
+                    <div class="m-ws-eyebrow">ACTIVE GERMAN MATERIAL</div>
+                    <span class="m-focus-badge">A2</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 5px">
+                    <span class="m-ws-btn" title="Inline collapsible YouTube player">▶ Watch video</span>
+                    <span class="m-ws-btn" title="Open original YouTube / article URL">↗ YouTube</span>
+                    <button id="m-hide-sam-btn" class="m-ws-btn">◧ Hide Samantha AI</button>
+                    <button id="m-load-btn" class="m-ws-btn">⬆ Load / Switch</button>
+                  </div>
+                </div>
+                <h2 class="m-ws-title">Daily Self-Narration and Routine Verbs</h2>
+
+                <!-- Interactive 4-Stage Tabs (Click any tab to preview!) -->
+                <div class="m-stage-tabs" role="tablist">
+                  <button class="m-stage-tab active" data-stage-btn="teach">💡 Teach (4)</button>
+                  <button class="m-stage-tab" data-stage-btn="shadow">💬 Shadow (36)</button>
+                  <button class="m-stage-tab" data-stage-btn="drills">📖 Drills (6)</button>
+                  <button class="m-stage-tab" data-stage-btn="flashcards">🗂 Flashcards (2)</button>
+                </div>
+                <button class="pin" data-pin="7" style="top: -10px; right: -10px">7</button>
+              </div>
+
+              <!-- Context-Specific Stage Toolbar (Hidden on Teach & Flashcards!) -->
+              <div id="m-shadow-bar" class="m-stage-toolbar" style="display: none" data-zone="8">
+                <button class="m-ws-btn en-on">PHRASES: ON</button>
+                <button class="m-ws-btn en-on">↺ REPEAT: ON</button>
+                <button id="m-en-btn" class="m-ws-btn en-on">HIDE EN</button>
+                <span class="m-select-pill" style="border-color: rgba(205, 79, 51, 0.5); color: var(--coral-deep)">
+                  Strictness: Balanced ▾
+                </span>
+                <span class="m-select-pill">Coach: DE only ▾</span>
+                <button class="pin" data-pin="8" style="bottom: -11px; right: 2px">8</button>
+              </div>
+
+              <div id="m-drills-bar" class="m-stage-toolbar" style="display: none" data-zone="8">
+                <span class="m-select-pill">Umformungsübung — Grammar Transform ▾</span>
+                <span class="m-select-pill">Coach: DE only ▾</span>
+                <button class="pin" data-pin="8" style="bottom: -11px; right: 2px">8</button>
+              </div>
+            </div>
+
+            <div class="m-ws-body">
+              <!-- STAGE 1: TEACH (DEFAULT) -->
+              <div id="stage-teach" class="m-stage-view active">
+                <div class="m-banner" data-zone="9">
+                  <div>
+                    <strong>Guided Lesson — Plain English + Metaphors</strong>
+                    <p>
+                      Samantha teaches naturally and occasionally invites you to shadow a key phrase. Switch to
+                      <em>Shadow</em> anytime for strict pronunciation practice.
+                    </p>
+                  </div>
+                  <button class="m-ws-btn primary" style="flex-shrink: 0">✨ Teach chapter aloud</button>
+                  <button class="pin" data-pin="9" style="top: -9px; right: -8px">9</button>
+                </div>
+
+                <div class="m-concept-card teaching" data-zone="10">
+                  <div class="m-step-meta">
+                    <div style="display: flex; align-items: center; gap: 6px">
+                      <span class="m-step-num">CONCEPT 3</span>
+                      <span class="m-focus-badge">TEACHING NOW</span>
+                    </div>
+                    <span class="m-abtn">🔊 Teach me this aloud</span>
+                  </div>
+                  <strong style="font-size: 14px">Reflexive Routines (Doing It to Yourself)</strong>
+                  <p style="margin: 4px 0 0; font-size: 11.5px; color: var(--ink-dim); line-height: 1.45">
+                    Many personal care verbs require 'mich' (whole body) or 'mir' (a specific body part).
+                  </p>
+                  <div class="m-metaphor">
+                    💡 Standing in front of a mirror: whatever action you put out bounces directly back onto your own
+                    reflection.
+                  </div>
+                  <div class="m-ex-list">
+                    <div>
+                      Ich <span style="border-bottom: 2px dotted rgba(205, 79, 51, 0.65)">dusche</span> mich jetzt.
+                      <span class="m-inline-en on">文A EN</span>
+                      <div class="m-en-box">I am showering right now.</div>
+                    </div>
+                    <div>
+                      Ich ziehe mich jetzt an. <span class="m-inline-en">文A EN</span>
+                    </div>
+                    <div>
+                      Ich putze mir jetzt die Zähne. <span class="m-inline-en">文A EN</span>
+                    </div>
+                  </div>
+                  <button class="pin" data-pin="10" style="top: -9px; left: -9px">10</button>
+                </div>
+
+                <div class="m-concept-card">
+                  <div class="m-step-meta">
+                    <span class="m-step-num">CONCEPT 4</span>
+                    <span class="m-abtn">🔊 Teach me this aloud</span>
+                  </div>
+                  <strong style="font-size: 13.5px">Chaining Routine Steps with 'Dann' and 'Danach'</strong>
+                  <div class="m-metaphor">
+                    💡 Like train cars coupling together: the connector acts as the engine, dragging the verb right
+                    behind it.
+                  </div>
+                </div>
+              </div>
+
+              <!-- STAGE 2: SHADOW -->
+              <div id="stage-shadow" class="m-stage-view">
+                <div class="m-drill-row active" data-zone="10">
+                  <div class="m-step-meta">
+                    <span class="m-step-num">2 / 36 · Teil 2/3</span>
+                    <span class="m-focus-badge">Aussprache · ch &amp; Umlaute</span>
+                  </div>
+                  <p class="m-de-text">
+                    <span style="color: var(--sage)">Ich putze mir </span>
+                    <span
+                      style="
+                        background: rgba(205, 79, 51, 0.16);
+                        padding: 1px 4px;
+                        border-radius: 5px;
+                        font-weight: 500;
+                        box-shadow: inset 0 -2px 0 rgba(205, 79, 51, 0.45);
+                      "
+                      >jetzt die <span style="border-bottom: 2px dotted rgba(205, 79, 51, 0.7)">Zähne</span></span
+                    >
+                    <span style="opacity: 0.38"> und mache Kaffee.</span>
+                    <span class="m-inline-en on">文A EN</span>
+                  </p>
+                  <div id="m-shadow-en" class="m-en-box">now my teeth</div>
+                  <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px">
+                    <span class="m-abtn">Teil 1</span>
+                    <span class="m-abtn primary">Teil 2</span>
+                    <span class="m-abtn">Teil 3</span>
+                    <span class="m-abtn">Ganzer Satz</span>
+                  </div>
+                  <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px">
+                    <span class="m-word-chip">die Zähne</span>
+                    <span class="m-word-chip">duschen</span>
+                    <span class="m-word-chip">anziehen</span>
+                  </div>
+                </div>
+
+                <div class="m-drill-row">
+                  <div class="m-step-meta"><span class="m-step-num">3 / 36</span></div>
+                  <p class="m-de-text">
+                    Danach gehe ich in die Küche und frühstücke in Ruhe. <span class="m-inline-en">文A EN</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- STAGE 3: DRILLS -->
+              <div id="stage-drills" class="m-stage-view">
+                <div class="m-banner">
+                  <div>
+                    <strong>Oral Grammar Drills (6)</strong>
+                    <p>Adapted from the chapter exercises — answer aloud with Samantha.</p>
+                  </div>
+                  <button class="m-ws-btn primary">✨ Drill all aloud</button>
+                </div>
+                <div class="m-concept-card">
+                  <div class="m-step-meta">
+                    <div style="display: flex; align-items: center; gap: 6px">
+                      <span class="m-step-num">DRILL 1 / 6</span>
+                      <span class="m-focus-badge">TRANSFORM</span>
+                    </div>
+                    <span class="m-abtn primary">🔊 Try aloud</span>
+                  </div>
+                  <p style="margin: 4px 0 8px; font-size: 13px">
+                    Say aloud: &ldquo;First I shower, then I brush my teeth.&rdquo; using <em>dann</em> with verb-second
+                    order.
+                  </p>
+                  <div class="m-en-box">
+                    <span>Zuerst dusche ich mich, dann putze ich mir die Zähne. <span class="m-inline-en">文A EN</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- STAGE 4: FLASHCARDS -->
+              <div id="stage-flashcards" class="m-stage-view" data-zone="11">
+                <div class="m-banner">
+                  <div>
+                    <strong>Anki Flashcards — Samantha is right beside you</strong>
+                    <p>Flip cards at your pace; click <em>Ask usage</em> or speak aloud anytime.</p>
+                  </div>
+                  <span class="m-abtn">📓 Notebook</span>
+                </div>
+                <div class="m-fc-card">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px">
+                    <span class="m-step-num">CARD 1 / 2 · DUE</span>
+                    <div style="display: flex; gap: 5px">
+                      <span class="m-abtn">💬 Ask usage</span>
+                      <span class="m-abtn">✨ Quiz me aloud</span>
+                    </div>
+                  </div>
+                  <div style="font-size: 20px; font-weight: 600">duschen</div>
+                  <div style="font-family: var(--font-mono); font-size: 11px; color: var(--coral); margin-top: 3px">
+                    /ˈduːʃən/ · verb
+                  </div>
+                  <div style="margin-top: 8px; font-size: 13px; color: var(--ink-dim)">to shower, take a shower</div>
+                  <div class="m-anki-grid">
+                    <div class="m-anki-btn" style="color: #9e2d22"><strong>Again</strong><br />10m</div>
+                    <div class="m-anki-btn" style="color: #8c5a12"><strong>Hard</strong><br />12h</div>
+                    <div class="m-anki-btn" style="color: var(--sage); border-color: var(--sage)">
+                      <strong>Good</strong><br />1d
+                    </div>
+                    <div class="m-anki-btn" style="color: #245785"><strong>Easy</strong><br />4d</div>
+                  </div>
+                </div>
+                <button class="pin" data-pin="11" style="top: -9px; right: -8px">11</button>
+              </div>
+            </div>
+
+            <!-- Docked Coaching Strip (Try Saying Aloud / Natural Upgrade / Word Retry) -->
+            <div class="m-fb-strip" data-zone="12">
+              <div class="m-fb-eyebrow">NATURAL UPGRADE · PRONUNCIATION (OR SAMANTHA AI'S LINE IN TEACH)</div>
+              <div style="font-size: 11px; color: var(--ink-dim); text-decoration: line-through">Es war schon mir sehr.</div>
+              <div style="font-size: 14px; font-weight: 500; color: var(--sage)">
+                Ich wasche mich jetzt. <span class="m-inline-en">文A EN</span>
+              </div>
+              <div style="font-size: 11px; color: var(--ink-dim); margin-top: 2px">
+                Every German line in Teach, Shadow, Drills &amp; Natural Upgrades carries [文A EN] + tap-to-dictionary.
+              </div>
+              <button class="pin" data-pin="12" style="top: -11px; right: 10px">12</button>
+            </div>
+          </div>
+
+          <!-- BOOKS SHELF + JEV SYSTEM-1 PREVIEW DRAWER -->
+          <div id="m-books-overlay" class="m-books-overlay">
+            <div class="m-books-drawer" data-zone="13">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <strong style="font-size: 15px">Study Library · 3-Tab Smart Drawer</strong>
+                <button id="close-books" class="m-ws-btn">✕ Close</button>
+              </div>
+              <div style="display: flex; gap: 5px; flex-wrap: wrap">
+                <span class="m-ws-btn">Lessons (8)</span>
+                <span class="m-ws-btn primary">📖 Books &amp; Series (2)</span>
+                <span class="m-ws-btn">+ Add Material</span>
+              </div>
+              <div
+                style="
+                  padding: 8px 10px;
+                  border-radius: 10px;
+                  background: rgba(47, 111, 78, 0.08);
+                  border: 1px solid rgba(47, 111, 78, 0.28);
+                  font-size: 11px;
+                  color: var(--sage);
+                "
+              >
+                <strong>Smart Auto-Router · Jev System-1 (TypeSafe AI · ~190ms):</strong> Drop ANY file, YouTube
+                video, or <strong>YouTube Playlist</strong> in <strong>+ Add Material</strong> — short items open
+                straight in <em>Teach</em>; textbooks (&gt;15p) &amp; playlists auto-index onto <em>Books &amp; Series</em>!
+              </div>
+              <div class="m-concept-card" style="padding: 10px 12px">
+                <div style="display: flex; justify-content: space-between; align-items: center">
+                  <strong style="font-size: 12.5px">📖 Bausteine eins — Introductory German</strong>
+                  <span class="m-ws-btn primary" style="font-size: 10px">Next →</span>
+                </div>
+                <div style="font-family: var(--font-mono); font-size: 10px; color: var(--ink-dim); margin-top: 2px">
+                  302 pages · 1 / 13 chapters curated
+                </div>
+                <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px">
+                  <div style="display: flex; justify-content: space-between; align-items: center">
+                    <span>1. Hallo <span style="opacity: 0.6">p. 20–37</span></span>
+                    <span class="m-ws-btn" style="color: var(--sage); border-color: var(--sage)">✓ Open</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center">
+                    <span>2. Die Dinge <span style="opacity: 0.6">p. 38–58</span></span>
+                    <span class="m-ws-btn">Study →</span>
+                  </div>
+                </div>
+              </div>
+              <div class="m-concept-card" style="padding: 10px 12px">
+                <div style="display: flex; justify-content: space-between; align-items: center">
+                  <strong style="font-size: 12.5px">📺 Playlist: German A2 Course (Five Minute German)</strong>
+                  <span class="m-ws-btn primary" style="font-size: 10px">Start Ep. →</span>
+                </div>
+                <div style="font-family: var(--font-mono); font-size: 10px; color: var(--ink-dim); margin-top: 2px">
+                  16 episodes · transcripts fetch on demand · bilingual ASR repair
+                </div>
+                <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px">
+                  <div style="display: flex; justify-content: space-between; align-items: center">
+                    <span>1. Complete German A2 Course <span style="opacity: 0.6">11h compilation</span></span>
+                    <span class="m-ws-btn">Split chapters</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center">
+                    <span>2. Relativsatz &amp; Relativpronomen <span style="opacity: 0.6">36m</span></span>
+                    <span class="m-ws-btn" style="color: var(--sage); border-color: var(--sage)">✓ Open</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Inspector Panel -->
+      <aside class="inspector">
+        <div class="inspector-head">
+          <h2>Living Architecture Map (0–13)</h2>
+          <p>Click any numbered pin, Inspector card, or live stage tab (Teach / Shadow / Drills / Flashcards) to inspect.</p>
+        </div>
+
+        <div class="filter-row" id="filters">
+          <button class="fchip active" data-filter="all">All (14)</button>
+          <button class="fchip" data-filter="left">Left · Samantha</button>
+          <button class="fchip" data-filter="right">Right · Workspace</button>
+        </div>
+
+        <div class="notes-list" id="notes-list"></div>
+      </aside>
+    </div>
+
+    <script>
+      const ANNOTATIONS = [
+        {
+          id: "0",
+          side: "left",
+          isNew: false,
+          title: "Language Pair & Level Switcher (Base → Target · CEFR)",
+          body: "Click 'EN → German A2 ▾' to change Base language, Target language, CEFR level, or hit ⇄ Swap (supports language laddering like DE → FR). CEFR level also auto-syncs whenever you open a book chapter or material.",
+        },
+        {
+          id: "1",
+          side: "left",
+          isNew: true,
+          title: "Compact Left Top Controls (No Duplicate Flashcards)",
+          body: "Holds Captions toggle, Scenarios (8 built-in real-life roleplays + custom), Settings (showing Gemini Live + Jev System-1 status), Hide Samantha (◧), and Hide Study Pane (◨). Flashcards live cleanly in the right-pane 4-stage bar.",
+        },
+        {
+          id: "2",
+          side: "left",
+          isNew: false,
+          title: "Samantha 3D Audio-Reactive Presence (Compact 33% Pane)",
+          body: "Scaled neatly to fit the slimmed-down 33% left pane (min 260px). Pulses to your voice when LISTENING, blooms when SAMANTHA AI speaks, morphs to an infinity loop (∞) while connecting, and rests calmly when PAUSED.",
+        },
+        {
+          id: "3",
+          side: "left",
+          isNew: true,
+          title: "Clean 2-Line Live Subtitle Captions",
+          body: "Shows only Samantha's currently spoken sentence or clause (max 2 lines, zero scrollbars, no cluttering translation pill) so the left pane stays calm while all study sentences on the right carry [文A EN] pills & tap-to-dictionary.",
+        },
+        {
+          id: "4",
+          side: "left",
+          isNew: true,
+          title: "Interactive Quick Chips (incl. 'Frage stellen / Ask a question')",
+          body: "4 spoken helpers: Wiederholen, Grammatik prüfen, Frage stellen (Ask a question), and Wort speichern (with English hover tooltips). Clicking 'Frage stellen' immediately stops Samantha mid-sentence and has her ask warmly what word, phrase, or sentence you want to understand—turning questions into real spoken conversation.",
+        },
+        {
+          id: "5",
+          side: "left",
+          isNew: true,
+          title: "Stacked Voice Controls Above Text Input",
+          body: "'Start speaking' (or End · Pause/Resume · Mic when live) sits cleanly centered ABOVE the full-width 'Type a reply...' input pill so the narrower 33% pane never feels cramped.",
+        },
+        {
+          id: "6",
+          side: "left",
+          isNew: true,
+          title: "Draggable Split Resizer (22%–62%, Persisted)",
+          body: "Drag the subtle vertical divider between Samantha and the study pane to customize widths (saved in localStorage). Double-click the divider anytime to reset cleanly to 33% / 67%.",
+        },
+        {
+          id: "7",
+          side: "right",
+          isNew: true,
+          title: "4-Stage Learning Bar, Timestamped Video Player, Hide Samantha & Load/Switch",
+          body: "For YouTube or web-article lessons, '▶ Watch video' toggles a collapsible embedded YouTube player right below the header starting at that exact chapter's timestamp (&start=), and '↗ YouTube / Source' opens the original link in a new tab. 'Hide Samantha' collapses her coral pane completely for full-width reading or flashcards. Full course chapters curate deeply (5–10 concepts, 25–45 Shadow sentences, 10–16 oral drills).",
+        },
+        {
+          id: "8",
+          side: "right",
+          isNew: true,
+          title: "Context-Specific Stage Toolbar (Hidden on Teach & Flashcards)",
+          body: "Shadowing toggles (Phrases: ON, Repeat: ON, All EN, Strictness, Coach Language) appear cleanly ONLY on the Shadow stage, while the hidden advanced drill-mode dropdown (Grammar Transform, Rapid Q&A, Recall & Retell, Goethe/telc Exam) lives neatly inside the Drills stage.",
+        },
+        {
+          id: "9",
+          side: "right",
+          isNew: true,
+          title: "Teach Stage (Thorough Concept-by-Concept Teaching + Occasional Shadowing)",
+          body: "Samantha receives ALL chapter concepts (up to 10) along with every German example sentence, walking through Concept 1 → N unhurriedly with metaphors, form/case explanations, example unpacking, and quick spoken checks before advancing. Cached chapters in Books & Series also have a 1-click ↻ Re-curate button to regenerate deeper lessons anytime.",
+        },
+        {
+          id: "10",
+          side: "right",
+          isNew: true,
+          title: "TEACHING NOW Highlight + Universal [文A EN] Pill & Dictionary",
+          body: "Active Concept cards glow coral with a 'TEACHING NOW' badge and auto-scroll as Samantha teaches. Every German line across Concept examples, Shadow lines, Drills answers, and Natural Upgrades has a rounded [文A EN] toggle pill and every word opens the IPA Dictionary + 1-click Save to Flashcards modal.",
+        },
+        {
+          id: "11",
+          side: "right",
+          isNew: true,
+          title: "Inline Flashcards Stage (Side-by-Side Anki SM-2 + Ask Usage)",
+          body: "Review Anki flashcards (New/Learning/Due/Ease %, Space + 1–4 shortcuts, 🔊 Listen) right beside Samantha. She stays quiet while you flip cards and steps in whenever you click 'Ask usage', 'Quiz me aloud', or ask a spoken question.",
+        },
+        {
+          id: "12",
+          side: "right",
+          isNew: true,
+          title: "Docked Coaching Strip (Try Saying Aloud · Natural Upgrades · Word Retry)",
+          body: "Docks 'SAMANTHA AI'S LINE · TRY SAYING ALOUD' whenever she quotes a line during Teach, plus Natural Upgrades (with [文A EN] & dictionary words) and the Repeat-This-Word spotlight during Shadowing.",
+        },
+        {
+          id: "13",
+          side: "right",
+          isNew: true,
+          title: "Unified 3-Tab Study Library (Lessons · Books & Series · + Add Material)",
+          body: "No more guessing between Books vs PDF/File! Drop ANY PDF (up to 100 MB), DOCX, SRT, article, YouTube video, or full YouTube Playlist into '+ Add Material': short items open straight in Teach; full textbooks (>15 pages) and YouTube playlists auto-index onto 'Books & Series' with 1-click lazy chapter/episode fetching, single-track caption selection, companion transcript fallback, and bilingual ASR repair.",
+        },
+      ];
+
+      let activeId = "7";
+      let currentFilter = "all";
+      let currentStage = "teach";
+
+      const listEl = document.getElementById("notes-list");
+      const mockSplit = document.getElementById("mock-split");
+      const booksOverlay = document.getElementById("m-books-overlay");
+      const capEl = document.getElementById("m-captions");
+      const hideSamBtn = document.getElementById("m-hide-sam-btn");
+      const showSamBtn = document.getElementById("m-show-sam-btn");
+      const toggleSamToolbar = document.getElementById("toggle-samantha-pane");
+
+      function setStage(stage) {
+        currentStage = stage;
+        document.querySelectorAll("[data-stage-btn]").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-stage-btn") === stage);
+        });
+        ["teach", "shadow", "drills", "flashcards"].forEach((s) => {
+          const el = document.getElementById(`stage-${s}`);
+          if (el) el.classList.toggle("active", s === stage);
+        });
+        document.getElementById("m-shadow-bar").style.display = stage === "shadow" ? "flex" : "none";
+        document.getElementById("m-drills-bar").style.display = stage === "drills" ? "flex" : "none";
+      }
+
+      document.querySelectorAll("[data-stage-btn]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const st = btn.getAttribute("data-stage-btn");
+          setStage(st);
+          if (st === "flashcards") selectZone("11");
+          else if (st === "shadow" || st === "drills") selectZone("8");
+          else selectZone("9");
+        });
+      });
+
+      function toggleSamantha() {
+        const hidden = mockSplit.classList.toggle("study-only");
+        hideSamBtn.style.display = hidden ? "none" : "inline-flex";
+        showSamBtn.style.display = hidden ? "inline-flex" : "none";
+        toggleSamToolbar.textContent = hidden ? "Show Samantha" : "Hide Samantha";
+        toggleSamToolbar.classList.toggle("active", hidden);
+      }
+
+      hideSamBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleSamantha();
+      });
+      showSamBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleSamantha();
+      });
+      toggleSamToolbar.addEventListener("click", toggleSamantha);
+
+      function toggleBooks(force) {
+        const open = force !== undefined ? force : !booksOverlay.classList.contains("open");
+        booksOverlay.classList.toggle("open", open);
+        document.getElementById("toggle-books").classList.toggle("active", open);
+        if (open) selectZone("13");
+      }
+
+      document.getElementById("toggle-books").addEventListener("click", () => toggleBooks());
+      document.getElementById("m-load-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleBooks(true);
+      });
+      document.getElementById("close-books").addEventListener("click", () => toggleBooks(false));
+      booksOverlay.addEventListener("click", (e) => {
+        if (e.target === booksOverlay) toggleBooks(false);
+      });
+
+      // Live draggable divider right inside the guide preview!
+      const resizer = document.getElementById("m-resizer");
+      resizer.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        resizer.setPointerCapture(e.pointerId);
+        const rect = mockSplit.getBoundingClientRect();
+        const onMove = (ev) => {
+          const pct = Math.max(22, Math.min(58, ((ev.clientX - rect.left) / Math.max(1, rect.width)) * 100));
+          mockSplit.style.setProperty("--mock-left", `${pct.toFixed(1)}%`);
+        };
+        const onUp = () => {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+        };
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+      });
+      resizer.addEventListener("dblclick", () => mockSplit.style.setProperty("--mock-left", "33%"));
+
+      function renderNotes() {
+        const items = currentFilter === "all" ? ANNOTATIONS : ANNOTATIONS.filter((a) => a.side === currentFilter);
+        listEl.innerHTML = items
+          .map(
+            (item) => `
+          <article class="note-card ${item.id === activeId ? "is-active" : ""}" data-note="${item.id}">
+            <div class="note-head">
+              <span class="note-num">${item.id}</span>
+              <span class="note-title">${item.title}</span>
+              ${item.isNew ? '<span class="note-badge-new">NEW</span>' : ""}
+            </div>
+            <p class="note-body">${item.body}</p>
+          </article>
+        `,
+          )
+          .join("");
+
+        listEl.querySelectorAll("[data-note]").forEach((card) => {
+          card.addEventListener("click", () => {
+            const id = card.getAttribute("data-note");
+            if (id === "8" && currentStage !== "shadow" && currentStage !== "drills") setStage("shadow");
+            if (id === "9") setStage("teach");
+            if (id === "11") setStage("flashcards");
+            if (id === "13") toggleBooks(true);
+            else toggleBooks(false);
+            selectZone(id);
+          });
+        });
+      }
+
+      function selectZone(id) {
+        activeId = id;
+        document.querySelectorAll("[data-zone]").forEach((el) => {
+          el.classList.toggle("is-active", el.getAttribute("data-zone") === id);
+        });
+        document.querySelectorAll("[data-pin]").forEach((el) => {
+          el.classList.toggle("is-active", el.getAttribute("data-pin") === id);
+        });
+        renderNotes();
+        const activeCard = listEl.querySelector(`[data-note="${id}"]`);
+        if (activeCard) activeCard.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+
+      document.querySelectorAll("[data-pin]").forEach((pin) => {
+        pin.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectZone(pin.getAttribute("data-pin"));
+        });
+      });
+
+      document.querySelectorAll("[data-zone]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectZone(el.getAttribute("data-zone"));
+        });
+      });
+
+      document.getElementById("toggle-cap").addEventListener("click", () => {
+        capEl.classList.toggle("hidden");
+      });
+
+      document.getElementById("toggle-pins").addEventListener("click", (e) => {
+        const hidden = mockSplit.classList.toggle("pins-hidden");
+        e.target.classList.toggle("active", !hidden);
+        e.target.textContent = hidden ? "Pins: OFF" : "Pins: ON";
+      });
+
+      document.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentFilter = btn.getAttribute("data-filter");
+          document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderNotes();
+        });
+      });
+
+      selectZone("7");
+    </script>
+  </body>
+</html>

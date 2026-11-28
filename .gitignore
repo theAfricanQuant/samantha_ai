@@ -1,0 +1,32 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Local SQLite database & user study data
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Personal study files (never commit user PDFs, books, or media)
+*.pdf
+*.docx
+*.epub
+*.mp3
+*.mp4
+*.m4a
+*.wav
+
+# Python & Node build / env artifacts
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store

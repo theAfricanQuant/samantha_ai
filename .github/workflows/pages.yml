@@ -1,0 +1,49 @@
+name: Deploy Interactive UI Guide to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "frontend/public/ui-annotated-guide.html"
+      - "frontend/public/samantha-wordmark.png"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare static Pages bundle
+        run: |
+          mkdir -p _site
+          cp frontend/public/ui-annotated-guide.html _site/index.html
+          cp frontend/public/ui-annotated-guide.html _site/ui-annotated-guide.html
+          cp frontend/public/samantha-wordmark.png _site/samantha-wordmark.png
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
