@@ -1,5 +1,12 @@
 # Samantha AI — Language Companion · Agent Rules & Operating Manual
 
+## Git & Pull Request Workflow (Mandatory)
+All changes to this repository MUST go through **Pull Requests** — **never commit or push directly to `main`**:
+1. Create a descriptive feature/fix branch from up-to-date `main` (e.g., `feat/<topic>`, `fix/<topic>`, `docs/<topic>`).
+2. Keep every PR focused, with all affected Living Docs updated in the same PR (see contract below).
+3. Run the verification commands (`ruff`, `pytest`, `npm run typecheck`, `npm run build`) and confirm **zero secrets (`.env`), personal PDFs/media, or SQLite DB files (`data/`)** are staged.
+4. Push the branch and open a Pull Request against `main` (`gh pr create`), then wait for user review/approval before merging.
+
 ## Living Docs Sync Contract (Required on Every Change)
 Whenever you modify the app, update all affected living docs **in the same change** before finishing:
 
