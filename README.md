@@ -57,4 +57,4 @@ cd frontend && npm run typecheck && npm run build
 ```
 
 ## Contributing & Pull Request Workflow
-All changes go through **Pull Requests** against `main` (never direct pushes to `main`). See [AGENTS.md](AGENTS.md) for the full branch/PR rules and Living Docs Sync Contract.
+All changes go through **Pull Requests** against `main` (never direct pushes to `main`). Every PR automatically runs open-source GitHub Actions CI ([ci.yml](.github/workflows/ci.yml): `ruff`, `pytest`, `tsc`, `vite build`, Gitleaks secret scan, and forbidden-file guard) plus an optional self-owned Gemini PR reviewer ([ai-review.yml](.github/workflows/ai-review.yml) when `GEMINI_API_KEY` is added to repo secrets). See [AGENTS.md](AGENTS.md) for full rules and the Living Docs Sync Contract.
