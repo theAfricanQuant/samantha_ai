@@ -233,12 +233,13 @@ def _fallback_chunk_chapters(pages: list[str], chunk_size: int = 16) -> list[dic
         r"^(?:kapitel|chapter|unit|lektion|einheit|modul|teil)\s+\d+[^\n]{0,80}|^\d{1,2}\.\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüß\s\-:]{2,50}$",
         re.IGNORECASE | re.MULTILINE,
     )
+    min_gap = 2 if total <= 20 else 4
     detected: list[dict[str, object]] = []
     for idx, txt in enumerate(pages):
         m = heading_rx.search(txt[:400])
         if m:
             title = re.sub(r"\s+", " ", m.group(0)).strip()
-            if not detected or idx + 1 - int(detected[-1]["start_page"]) >= 4:
+            if not detected or idx + 1 - int(detected[-1]["start_page"]) >= min_gap:
                 detected.append(
                     {
                         "index": len(detected),
@@ -254,10 +255,11 @@ def _fallback_chunk_chapters(pages: list[str], chunk_size: int = 16) -> list[dic
             ch["end_page"] = int(detected[i + 1]["start_page"]) - 1 if i + 1 < len(detected) else total
         return detected
 
-    # Clean fixed-size sections
+    # Clean fixed-size sections (ensure multi-page books produce at least 2 sections when total >= 4)
+    eff_chunk = min(chunk_size, max(2, total // 2)) if total >= 4 else chunk_size
     chunks: list[dict[str, object]] = []
-    for start in range(1, total + 1, chunk_size):
-        end = min(total, start + chunk_size - 1)
+    for start in range(1, total + 1, eff_chunk):
+        end = min(total, start + eff_chunk - 1)
         chunks.append(
             {
                 "index": len(chunks),
