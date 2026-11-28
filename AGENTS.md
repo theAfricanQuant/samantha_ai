@@ -45,6 +45,6 @@ Whenever you modify the app, update all affected living docs **in the same chang
 - **Secrets:** Never print or commit `GEMINI_API_KEY`, `TYPESAFE_API_KEY`, or `OPENROUTER_API_KEY`.
 
 ## Verification Commands
-Always run the relevant checks after edits:
+Always run the relevant checks after edits (also enforced automatically on every PR via `.github/workflows/ci.yml` + Gitleaks + optional `.github/workflows/ai-review.yml`):
 - **Backend:** `cd backend && uv run ruff check . && uv run pytest -v`
 - **Frontend:** `cd frontend && npm run typecheck && npm run build`
